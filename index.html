@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Project Control — единая панель управления проектами и отчётностью.">
+  <title>Project Control</title>
+  <style>
+    :root {
+      --navy:#102b4e; --navy2:#173d68; --blue:#2675d8; --cyan:#21b6c7;
+      --bg:#f3f7fc; --panel:#fff; --text:#1d2b3d; --muted:#718096;
+      --line:#e5ecf4; --green:#15966b; --amber:#d58b18; --red:#d84b55;
+      --shadow:0 8px 24px rgba(22,48,80,.07); --radius:15px;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .app{display:flex;min-height:100vh}
+    aside{width:252px;background:linear-gradient(180deg,var(--navy),#0c2340);color:#dce9f8;padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 10px 28px;font-weight:750;font-size:18px;letter-spacing:.2px}
+    .brand-mark{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,#43c4d1,#3687e8);display:grid;place-items:center;color:white;font-weight:800}
+    .nav-label{padding:12px 12px 7px;color:#8fa9c7;text-transform:uppercase;font-size:10px;letter-spacing:1.2px}
+    nav{display:grid;gap:5px}
+    .nav-btn{border:0;background:transparent;color:#c7d6e8;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;transition:.2s}
+    .nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,.12);color:#fff}
+    .nav-btn.active{box-shadow:inset 3px 0 #4bc5d2}
+    .nav-icon{width:20px;text-align:center;font-size:16px}
+    .side-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.13);padding:17px 10px 0;color:#a9bdd5;font-size:12px}
+    main{flex:1;min-width:0}
+    header{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}
+    .crumb{color:var(--muted)} .crumb strong{color:var(--text);font-weight:650}
+    .header-actions{display:flex;align-items:center;gap:12px}
+    .role-select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:#43546a}
+    .avatar{width:35px;height:35px;border-radius:50%;background:#e4f2fb;color:#246b9b;display:grid;place-items:center;font-weight:700}
+    .content{padding:30px 34px 48px;max-width:1500px;margin:auto}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+    h1{font-size:25px;margin:0 0 5px;letter-spacing:-.5px} .subtitle{color:var(--muted)}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;color:#34465c;border-radius:9px;padding:9px 13px;font-weight:600}
+    .btn:hover{border-color:#a9c5e5;background:#f8fbff}
+    .btn.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 10px rgba(38,117,216,.17)}
+    .btn.primary:hover{background:#1c65c0}.btn.small{padding:6px 9px;font-size:12px}
+    .btn.danger{color:var(--red)} .btn:disabled{opacity:.45;cursor:not-allowed}
+    .grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .stat{padding:19px 20px;position:relative;overflow:hidden}
+    .stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:550}
+    .stat-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#edf5ff;color:#367dd0;font-size:17px}
+    .stat-value{font-size:29px;font-weight:750;margin:11px 0 1px;letter-spacing:-1px}
+    .stat-note{font-size:12px;color:var(--muted)}
+    .dashboard-grid{grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);margin-bottom:18px}
+    .card-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+    .card-head h3{font-size:15px;margin:0}.card-body{padding:18px 20px}
+    .project-row{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(120px,1.3fr) 90px 95px;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid #eef2f7}
+    .project-row:last-child{border-bottom:0}.project-name{font-weight:650}.project-meta{font-size:12px;color:var(--muted);margin-top:3px}
+    .progress{height:7px;border-radius:20px;background:#edf1f6;overflow:hidden}.progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#287bd8,#35b8c4)}
+    .progress-label{font-size:12px;color:var(--muted);margin-top:5px}
+    .status{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:700;white-space:nowrap;background:#edf5ff;color:#2868a8}
+    .status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+    .status.done{background:#e8f7f1;color:#13865f}.status.warning{background:#fff5e4;color:#b47712}.status.danger{background:#fff0f0;color:#c33e4a}.status.neutral{background:#f0f3f7;color:#68788d}
+    .risk-item,.activity-item{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid #eef2f7}.risk-item:last-child,.activity-item:last-child{border:0}
+    .risk-dot{width:9px;height:9px;border-radius:50%;background:var(--red);margin-top:6px;flex-shrink:0}.risk-dot.medium{background:var(--amber)}
+    .item-title{font-weight:650}.item-sub{color:var(--muted);font-size:12px;margin-top:3px}
+    .bar-chart{height:165px;display:flex;align-items:flex-end;gap:18px;padding:12px 10px 0}
+    .bar-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+    .bar{width:min(38px,70%);background:linear-gradient(180deg,#39b7c6,#2b78d4);border-radius:7px 7px 2px 2px;min-height:5px}
+    .bar-label{font-size:11px;color:var(--muted)}
+    .section-card{padding:0;overflow:hidden}.toolbar{padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+    .search{min-width:220px;flex:1}.field{border:1px solid #dce5ef;border-radius:9px;padding:9px 11px;background:white;color:#33465d;outline:none;width:100%}
+    .field:focus{border-color:#7bb1ed;box-shadow:0 0 0 3px rgba(38,117,216,.09)}
+    table{width:100%;border-collapse:collapse;text-align:left}th{background:#f9fbfe;color:#75849a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+    th,td{padding:14px 18px;border-bottom:1px solid #edf1f6}td{font-size:13px}tbody tr:hover{background:#fbfdff}
+    .table-title{font-weight:650}.muted{color:var(--muted)}.table-actions{display:flex;gap:6px}
+    .detail-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:17px}
+    .detail-box{padding:16px}.detail-box .k{color:var(--muted);font-size:12px}.detail-box .v{font-size:21px;font-weight:750;margin-top:5px}
+    .tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);padding:0 20px}.tab{border:0;background:none;padding:13px 12px;color:var(--muted);border-bottom:2px solid transparent}.tab.active{color:var(--blue);border-color:var(--blue);font-weight:700}
+    .empty{padding:35px;text-align:center;color:var(--muted)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(11,28,49,.48);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+    .modal-backdrop.show{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+    .modal-head{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h2{font-size:18px;margin:0}
+    .modal-body{padding:21px 22px}.modal-foot{padding:15px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-group{display:grid;gap:6px}.form-group.full{grid-column:1/-1}.form-group label{font-size:12px;font-weight:650;color:#53647a}
+    textarea.field{min-height:85px;resize:vertical}
+    .close{border:0;background:none;font-size:23px;color:#8090a4}
+    .notice{background:#eef7ff;border:1px solid #d8eafb;color:#416681;padding:12px 14px;border-radius:10px;font-size:12px;margin-bottom:15px}
+    .dropzone{border:1.5px dashed #b9cde2;border-radius:12px;padding:25px;text-align:center;background:#f9fcff;color:#60758d}
+    .dropzone input{display:block;margin:12px auto 0;max-width:100%}
+    .diff{padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;font-size:13px}.diff strong{display:block;margin-bottom:4px}
+    .report{white-space:pre-wrap;background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:17px;line-height:1.7}
+    .toast{position:fixed;right:22px;bottom:22px;background:#173d68;color:white;padding:12px 17px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;z-index:40;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+    .mobile-menu{display:none}
+    @media(max-width:1050px){aside{width:220px}.content{padding:24px}.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}
+    @media(max-width:720px){.app{display:block}aside{position:fixed;z-index:15;left:-260px;top:0;bottom:0;width:250px;transition:.25s}aside.open{left:0}header{height:64px;padding:0 16px}.mobile-menu{display:inline-flex}.content{padding:20px 15px 35px}.page-head{display:block}.page-head .actions{margin-top:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px}.stat-value{font-size:24px}.project-row{grid-template-columns:1fr 1fr}.project-row>*:nth-child(3),.project-row>*:nth-child(4){justify-self:start}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.table-wrap{overflow:auto}table{min-width:720px}.detail-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stat-note{font-size:10px}.header-actions{gap:6px}.role-select{max-width:115px}.crumb{font-size:12px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand"><div class="brand-mark">PC</div><span>Project Control</span></div>
+    <div class="nav-label">Рабочее пространство</div>
+    <nav id="navigation">
+      <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span>Обзор</button>
+      <button class="nav-btn" data-page="projects"><span class="nav-icon">◫</span>Проекты</button>
+      <button class="nav-btn" data-page="tasks"><span class="nav-icon">☷</span>Задачи и этапы</button>
+      <button class="nav-btn" data-page="risks"><span class="nav-icon">⚑</span>Проблемы и риски</button>
+      <button class="nav-btn" data-page="reports"><span class="nav-icon">▤</span>Еженедельные отчёты</button>
+      <button class="nav-btn" data-page="history"><span class="nav-icon">◷</span>История изменений</button>
+    </nav>
+    <div class="side-bottom">Project Control<br><span style="opacity:.7">Панель контроля проектов</span></div>
+  </aside>
+  <main>
+    <header>
+      <div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn">☰</button><div class="crumb">Рабочее пространство&nbsp; / &nbsp;<strong id="crumb">Обзор</strong></div></div>
+      <div class="header-actions">
+        <select class="role-select" id="roleSelect" aria-label="Режим просмотра"><option value="admin">Администратор</option><option value="viewer">Руководство · просмотр</option></select>
+        <div class="avatar">PC</div>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Добавить</h2><button class="close" id="closeModal">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const seed = {
+    projects:[
+      {id:1,name:"Модернизация корпоративной системы",owner:"А. Садыков",start:"2026-10-01",due:"2027-03-30",status:"В работе",progress:68,priority:"Высокий",description:"Обновление ключевых модулей корпоративной информационной системы.",result:"Подготовлена архитектура, завершена разработка основных модулей."},
+      {id:2,name:"Внедрение аналитической платформы",owner:"М. Ахметова",start:"2026-08-15",due:"2027-01-31",status:"В работе",progress:42,priority:"Средний",description:"Создание единой аналитической платформы для управленческой отчётности.",result:"Завершён сбор требований и подготовка инфраструктуры."},
+      {id:3,name:"Обновление инфраструктуры",owner:"Д. Ибраев",start:"2026-06-01",due:"2026-12-10",status:"Есть задержка",progress:83,priority:"Критический",description:"Обновление серверной и сетевой инфраструктуры.",result:"Основное оборудование обновлено."},
+      {id:4,name:"Автоматизация документооборота",owner:"Е. Ким",start:"2026-04-01",due:"2026-11-20",status:"Завершён",progress:100,priority:"Средний",description:"Перевод внутренних процессов согласования в электронный формат.",result:"Решение введено в эксплуатацию."}
+    ],
+    tasks:[
+      {id:1,projectId:1,name:"Завершить интеграционный модуль",owner:"А. Садыков",due:"2026-12-25",status:"В работе",progress:70},
+      {id:2,projectId:1,name:"Провести функциональное тестирование",owner:"Н. Алиев",due:"2027-01-15",status:"Не начата",progress:0},
+      {id:3,projectId:2,name:"Согласовать модель данных",owner:"М. Ахметова",due:"2026-12-19",status:"В работе",progress:55},
+      {id:4,projectId:3,name:"Завершить настройку сетевого оборудования",owner:"Д. Ибраев",due:"2026-12-12",status:"Просрочена",progress:85},
+      {id:5,projectId:4,name:"Передать систему в эксплуатацию",owner:"Е. Ким",due:"2026-11-20",status:"Завершена",progress:100}
+    ],
+    risks:[
+      {id:1,projectId:3,title:"Задержка поставки оборудования",level:"Критический",status:"Открыта",owner:"Д. Ибраев",plan:"Согласовать альтернативного поставщика и обновить график."},
+      {id:2,projectId:1,title:"Риск задержки интеграционного тестирования",level:"Средний",status:"На контроле",owner:"А. Садыков",plan:"Увеличить участие команды тестирования."},
+      {id:3,projectId:2,title:"Необходимость дополнительного согласования данных",level:"Средний",status:"Открыта",owner:"М. Ахметова",plan:"Провести рабочую встречу с владельцами данных."}
+    ],
+    reports:[],history:[]
+  };
+  const KEY="projectControlData_v1";
+  let db;
+  try { db=JSON.parse(localStorage.getItem(KEY)) || structuredClone(seed); } catch(e){ db=JSON.parse(JSON.stringify(seed)); }
+  let page="dashboard", activeProject=null, reportDraft="", pendingImport=null;
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const project=id=>db.projects.find(p=>p.id===Number(id));
+  const pname=id=>project(id)?.name||"Проект не найден";
+  const isAdmin=()=>$("#roleSelect").value==="admin";
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+  const date=s=>s?new Date(s+"T00:00:00").toLocaleDateString("ru-RU"):"—";
+  const statusClass=s=>s==="Завершён"||s==="Завершена"?"done":s==="Есть задержка"||s==="Просрочена"||s==="Критический"?"danger":s==="В работе"||s==="На контроле"?"":"neutral";
+  const badge=s=>`<span class="status ${statusClass(s)}">${esc(s)}</span>`;
+  const log=(action,detail)=>{db.history.unshift({id:Date.now(),time:new Date().toLocaleString("ru-RU"),action,detail});save()};
+  const toast=msg=>{const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)};
+  const setPage=p=>{page=p;activeProject=null;render();$("#sidebar").classList.remove("open")};
+  $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)setPage(b.dataset.page)});
+  $("#roleSelect").addEventListener("change",()=>{render();toast(isAdmin()?"Включён режим администратора":"Включён режим просмотра")});
+  $("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
+  $("#closeModal").onclick=closeModal;
+  $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
+  function openModal(title,body,buttons){$("#modalTitle").textContent=title;$("#modalBody").innerHTML=body;$("#modalFoot").innerHTML=buttons;$("#modalBackdrop").classList.add("show")}
+  function closeModal(){$("#modalBackdrop").classList.remove("show")}
+  function pageHead(title,sub,actions=""){return `<div class="page-head"><div><h1>${title}</h1><div class="subtitle">${sub}</div></div><div class="actions">${actions}</div></div>`}
+  function btn(label,action,primary=false){return `<button class="btn ${primary?"primary":""}" data-action="${action}">${label}</button>`}
+  function render(){
+    const names={dashboard:"Обзор",projects:"Проекты",tasks:"Задачи и этапы",risks:"Проблемы и риски",reports:"Еженедельные отчёты",history:"История изменений"};
+    $("#crumb").textContent=activeProject?"Карточка проекта":names[page];
+    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+    const c=$("#content");
+    if(activeProject){c.innerHTML=projectDetail(activeProject);return}
+    const views={dashboard:dashboard,projects:projectsPage,tasks:tasksPage,risks:risksPage,reports:reportsPage,history:historyPage};
+    c.innerHTML=views[page]();
+  }
+  function dashboard(){
+    const active=db.projects.filter(p=>p.status!=="Завершён").length,done=db.projects.length-active,delayed=db.projects.filter(p=>p.status==="Есть задержка").length,open=db.risks.filter(r=>r.status!=="Решена").length;
+    const avg=db.projects.length?Math.round(db.projects.reduce((a,p)=>a+p.progress,0)/db.projects.length):0;
+    const bars=[34,48,43,61,58,avg].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${v}%"></div><div class="bar-label">${["Июл","Авг","Сен","Окт","Ноя","Дек"][i]}</div></div>`).join("");
+    return `${pageHead("Обзор проектов","Сводная информация о ходе реализации проектов",isAdmin()?btn("＋ Добавить проект","add-project",true):"")}
+      <div class="grid stats">
+        ${stat("Всего проектов",db.projects.length,"▣","В реестре")}
+        ${stat("В работе",active,"◷","Активные проекты")}
+        ${stat("Завершено",done,"✓","Успешно закрытые")}
+        ${stat("Проблемы и риски",open,"⚑",`${delayed} проектов с задержкой`)}
+      </div>
+      <div class="grid dashboard-grid">
+        <section class="card"><div class="card-head"><h3>Статус проектов</h3><button class="btn small" data-action="go-projects">Все проекты →</button></div><div class="card-body">
+          ${db.projects.slice(0,5).map(p=>`<div class="project-row"><div><div class="project-name">${esc(p.name)}</div><div class="project-meta">${esc(p.owner)}</div></div><div><div class="progress"><span style="width:${p.progress}%"></span></div><div class="progress-label">${p.progress}% выполнено</div></div><div>${badge(p.status)}</div><div class="muted">${date(p.due)}</div></div>`).join("")||`<div class="empty">Проектов пока нет</div>`}
+        </div></section>
+        <section class="card"><div class="card-head"><h3>Проблемы на контроле</h3><button class="btn small" data-action="go-risks">Все →</button></div><div class="card-body">
+          ${db.risks.filter(r=>r.status!=="Решена").slice(0,4).map(r=>`<div class="risk-item"><span class="risk-dot ${r.level==="Средний"?"medium":""}"></span><div><div class="item-title">${esc(r.title)}</div><div class="item-sub">${esc(pname(r.projectId))} · ${esc(r.level)}</div></div></div>`).join("")||`<div class="empty">Активных проблем нет</div>`}
+        </div></section>
+      </div>
+      <div class="grid dashboard-grid">
+        <section class="card"><div class="card-head"><h3>Динамика общего прогресса</h3><span class="muted">Последние 6 месяцев · демонстрационные данные</span></div><div class="card-body"><div class="bar-chart">${bars}</div></div></section>
+        <section class="card"><div class="card-head"><h3>Ближайшие задачи</h3></div><div class="card-body">
+          ${db.tasks.filter(t=>t.status!=="Завершена").sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4).map(t=>`<div class="activity-item"><div><div class="item-title">${esc(t.name)}</div><div class="item-sub">${esc(pname(t.projectId))} · ${date(t.due)}</div></div></div>`).join("")||`<div class="empty">Нет активных задач</div>`}
+        </div></section>
+      </div>`;
+  }
+  function stat(label,value,icon,note){return `<div class="card stat"><div class="stat-top">${label}<span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`}
+  function projectsPage(){
+    return `${pageHead("Проекты","Реестр проектов и основные показатели",isAdmin()?btn("＋ Добавить проект","add-project",true):"")}
+      <section class="card section-card"><div class="toolbar"><input class="field search" id="projectSearch" placeholder="Поиск по названию или ответственному…"><select class="field" id="projectFilter" style="max-width:180px"><option value="">Все статусы</option><option>В работе</option><option>Есть задержка</option><option>Завершён</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Проект</th><th>Ответственный</th><th>Прогресс</th><th>Срок завершения</th><th>Статус</th><th></th></tr></thead><tbody id="projectRows">${projectRows(db.projects)}</tbody></table></div></section>`;
+  }
+  function projectRows(items){return items.map(p=>`<tr><td><div class="table-title">${esc(p.name)}</div><div class="muted">${esc(p.priority)} приоритет</div></td><td>${esc(p.owner)}</td><td style="min-width:130px"><div class="progress"><span style="width:${p.progress}%"></span></div><div class="progress-label">${p.progress}%</div></td><td>${date(p.due)}</td><td>${badge(p.status)}</td><td><div class="table-actions"><button class="btn small" data-action="view-project" data-id="${p.id}">Открыть</button>${isAdmin()?`<button class="btn small" data-action="edit-project" data-id="${p.id}">Изменить</button>`:""}</div></td></tr>`).join("")||`<tr><td colspan="6" class="empty">Проекты не найдены</td></tr>`}
+  function tasksPage(){
+    return `${pageHead("Задачи и этапы","Контроль работ, ответственных и сроков",isAdmin()?btn("＋ Добавить задачу","add-task",true):"")}
+      <section class="card section-card"><div class="toolbar"><input class="field search" id="taskSearch" placeholder="Поиск по задаче…"><select class="field" id="taskFilter" style="max-width:180px"><option value="">Все статусы</option><option>Не начата</option><option>В работе</option><option>Приостановлена</option><option>Завершена</option><option>Просрочена</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Задача</th><th>Проект</th><th>Ответственный</th><th>Срок</th><th>Прогресс</th><th>Статус</th>${isAdmin()?"<th></th>":""}</tr></thead><tbody id="taskRows">${taskRows(db.tasks)}</tbody></table></div></section>`;
+  }
+  function taskRows(items){return items.map(t=>`<tr><td class="table-title">${esc(t.name)}</td><td>${esc(pname(t.projectId))}</td><td>${esc(t.owner)}</td><td>${date(t.due)}</td><td>${t.progress}%</td><td>${badge(t.status)}</td>${isAdmin()?`<td><button class="btn small" data-action="edit-task" data-id="${t.id}">Изменить</button></td>`:""}</tr>`).join("")||`<tr><td colspan="7" class="empty">Задач пока нет</td></tr>`}
+  function risksPage(){
+    return `${pageHead("Проблемы и риски","Мониторинг отклонений и мероприятий по устранению",isAdmin()?btn("＋ Добавить риск","add-risk",true):"")}
+      <section class="card section-card"><div class="table-wrap"><table><thead><tr><th>Проблема / риск</th><th>Проект</th><th>Критичность</th><th>Ответственный</th><th>Статус</th><th>План мероприятий</th>${isAdmin()?"<th></th>":""}</tr></thead><tbody>
+      ${db.risks.map(r=>`<tr><td class="table-title">${esc(r.title)}</td><td>${esc(pname(r.projectId))}</td><td>${badge(r.level)}</td><td>${esc(r.owner)}</td><td>${badge(r.status)}</td><td>${esc(r.plan)}</td>${isAdmin()?`<td><button class="btn small" data-action="edit-risk" data-id="${r.id}">Изменить</button></td>`:""}</tr>`).join("")||`<tr><td colspan="7" class="empty">Проблем и рисков нет</td></tr>`}
+      </tbody></table></div></section>`;
+  }
+  function reportsPage(){
+    return `${pageHead("Еженедельные отчёты","Подготовка, проверка и публикация отчётности",isAdmin()?btn("＋ Сформировать отчёт","generate-report",true):"")}
+      ${isAdmin()?`<div class="notice">Отчёт формируется на основании текущих данных системы. Перед публикацией его можно проверить и отредактировать.</div>`:""}
+      <section class="card section-card"><div class="table-wrap"><table><thead><tr><th>Отчёт</th><th>Проект</th><th>Период</th><th>Статус</th><th>Дата публикации</th><th></th></tr></thead><tbody>
+      ${db.reports.map(r=>`<tr><td class="table-title">${esc(r.title)}</td><td>${esc(r.projectId==="all"?"Все проекты":pname(r.projectId))}</td><td>${esc(r.period)}</td><td>${badge(r.status)}</td><td>${esc(r.published||"—")}</td><td><button class="btn small" data-action="view-report" data-id="${r.id}">Открыть</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">Отчётов пока нет. Сформируйте первый отчёт.</td></tr>`}
+      </tbody></table></div></section>`;
+  }
+  function historyPage(){
+    return `${pageHead("История изменений","Журнал действий и обновлений в системе")}
+      <section class="card section-card"><div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Действие</th><th>Описание</th></tr></thead><tbody>
+      ${db.history.map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.action)}</td><td>${esc(h.detail)}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">История пока пуста</td></tr>`}
+      </tbody></table></div></section>`;
+  }
+  function projectDetail(id){
+    const p=project(id);if(!p)return pageHead("Проект не найден","");
+    return `${pageHead(esc(p.name),`Ответственный: ${esc(p.owner)}`,`${isAdmin()?btn("Изменить проект","edit-project",true):""}${btn("← К проектам","go-projects")}`)}
+      <div class="grid detail-grid">${detailBox("Текущий статус",badge(p.status))}${detailBox("Выполнение",p.progress+"%")}${detailBox("Приоритет",esc(p.priority))}${detailBox("Дата начала",date(p.start))}${detailBox("Плановое завершение",date(p.due))}${detailBox("Фактическое завершение",date(p.actual||""))}</div>
+      <section class="card" style="margin-bottom:17px"><div class="card-head"><h3>Информация о проекте</h3></div><div class="card-body"><p>${esc(p.description)}</p><div class="muted">Основные результаты</div><p>${esc(p.result||"Не указаны")}</p><div class="progress"><span style="width:${p.progress}%"></span></div><div class="progress-label">${p.progress}% выполнения</div></div></section>
+      <section class="card" style="margin-bottom:17px"><div class="card-head"><h3>Задачи проекта</h3>${isAdmin()?btn("＋ Добавить задачу","add-task",true):""}</div><div class="table-wrap"><table><thead><tr><th>Задача</th><th>Ответственный</th><th>Срок</th><th>Прогресс</th><th>Статус</th></tr></thead><tbody>${taskRows(db.tasks.filter(t=>t.projectId===p.id))}</tbody></table></div></section>
+      <section class="card"><div class="card-head"><h3>Проблемы и риски</h3></div><div class="card-body">${db.risks.filter(r=>r.projectId===p.id).map(r=>`<div class="risk-item"><span class="risk-dot ${r.level==="Средний"?"medium":""}"></span><div><div class="item-title">${esc(r.title)} · ${esc(r.level)}</div><div class="item-sub">${esc(r.plan)}</div></div></div>`).join("")||`<div class="empty">Нет зарегистрированных проблем</div>`}</div></section>`;
+  }
+  function detailBox(k,v){return `<div class="card detail-box"><div class="k">${k}</div><div class="v">${v}</div></div>`}
+  function projectOptions(selected){return db.projects.map(p=>`<option value="${p.id}" ${Number(selected)===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}
+  function projectForm(p={}){
+    const edit=!!p.id;
+    openModal(edit?"Редактировать проект":"Новый проект",`<form id="projectForm"><div class="form-grid">
+      ${field("Название проекта","name",p.name,"text",true)}${field("Ответственный","owner",p.owner)}
+      ${field("Дата начала","start",p.start,"date")}${field("Плановое завершение","due",p.due,"date")}
+      ${selectField("Статус","status",["В работе","Есть задержка","Завершён"],p.status||"В работе")}${selectField("Приоритет","priority",["Низкий","Средний","Высокий","Критический"],p.priority||"Средний")}
+      ${field("Прогресс, %","progress",p.progress??0,"number")}${field("Фактическое завершение","actual",p.actual,"date")}
+      ${areaField("Описание","description",p.description)}${areaField("Основные результаты","result",p.result)}
+    </div></form>`,`<button class="btn" data-action="close-modal">Отмена</button><button class="btn primary" data-action="save-project" data-id="${p.id||""}">Сохранить</button>`);
+  }
+  function field(label,name,value="",type="text",required=false){return `<div class="form-group"><label>${label}</label><input class="field" name="${name}" type="${type}" value="${esc(value??"")}" ${required?"required":""} ${name==="progress"?'min="0" max="100"':''}></div>`}
+  function areaField(label,name,value=""){return `<div class="form-group full"><label>${label}</label><textarea class="field" name="${name}">${esc(value||"")}</textarea></div>`}
+  function selectField(label,name,options,value){return `<div class="form-group"><label>${label}</label><select class="field" name="${name}">${options.map(o=>`<option ${o===value?"selected":""}>${o}</option>`).join("")}</select></div>`}
+  function taskForm(t={}){
+    openModal(t.id?"Редактировать задачу":"Новая задача",`<form id="taskForm"><div class="form-grid">
+      ${field("Название задачи","name",t.name,"text",true)}
+      <div class="form-group"><label>Проект</label><select class="field" name="projectId">${projectOptions(t.projectId||activeProject||db.projects[0]?.id)}</select></div>
+      ${field("Ответственный","owner",t.owner)}${field("Срок","due",t.due,"date")}
+      ${selectField("Статус","status",["Не начата","В работе","Приостановлена","Завершена","Просрочена"],t.status||"Не начата")}
+      ${field("Прогресс, %","progress",t.progress??0,"number")}
+    </div></form>`,`<button class="btn" data-action="close-modal">Отмена</button><button class="btn primary" data-action="save-task" data-id="${t.id||""}">Сохранить</button>`);
+  }
+  function riskForm(r={}){
+    openModal(r.id?"Редактировать риск":"Новый риск",`<form id="riskForm"><div class="form-grid">
+      ${field("Название","title",r.title,"text",true)}
+      <div class="form-group"><label>Проект</label><select class="field" name="projectId">${projectOptions(r.projectId||activeProject||db.projects[0]?.id)}</select></div>
+      ${selectField("Критичность","level",["Низкий","Средний","Высокий","Критический"],r.level||"Средний")}
+      ${selectField("Статус","status",["Открыта","На контроле","Решена"],r.status||"Открыта")}
+      ${field("Ответственный","owner",r.owner)}${areaField("План мероприятий","plan",r.plan)}
+    </div></form>`,`<button class="btn" data-action="close-modal">Отмена</button><button class="btn primary" data-action="save-risk" data-id="${r.id||""}">Сохранить</button>`);
+  }
+  function formData(id){return Object.fromEntries(new FormData($(id)).entries())}
+  function saveProject(id){const f=formData("#projectForm");f.progress=Math.max(0,Math.min(100,Number(f.progress)||0));const old=id?project(id):null;if(old)Object.assign(old,f);else{f.id=Date.now();db.projects.unshift(f)}log(old?"Изменение проекта":"Создание проекта",f.name);closeModal();render();toast("Проект сохранён")}
+  function saveTask(id){const f=formData("#taskForm");f.projectId=Number(f.projectId);f.progress=Math.max(0,Math.min(100,Number(f.progress)||0));const old=id?db.tasks.find(t=>t.id===Number(id)):null;if(old)Object.assign(old,f);else{f.id=Date.now();db.tasks.unshift(f)}log(old?"Изменение задачи":"Создание задачи",f.name);closeModal();render();toast("Задача сохранена")}
+  function saveRisk(id){const f=formData("#riskForm");f.projectId=Number(f.projectId);const old=id?db.risks.find(r=>r.id===Number(id)):null;if(old)Object.assign(old,f);else{f.id=Date.now();db.risks.unshift(f)}log(old?"Изменение риска":"Создание риска",f.title);closeModal();render();toast("Риск сохранён")}
+  function generateReport(){
+    const opts=`<option value="all">Все проекты</option>${projectOptions()}`;
+    openModal("Сформировать отчёт",`<div class="form-grid"><div class="form-group"><label>Область отчёта</label><select class="field" id="reportProject">${opts}</select></div><div class="form-group"><label>Отчётный период</label><input class="field" id="reportPeriod" value="Неделя ${new Date().toLocaleDateString("ru-RU")}"></div></div>`,`<button class="btn" data-action="close-modal">Отмена</button><button class="btn primary" data-action="build-report">Сформировать</button>`);
+  }
+  function buildReport(){
+    const id=$("#reportProject").value,period=$("#reportPeriod").value;
+    const ps=id==="all"?db.projects:[project(id)].filter(Boolean), ids=ps.map(p=>p.id),ts=db.tasks.filter(t=>ids.includes(t.projectId)),rs=db.risks.filter(r=>ids.includes(r.projectId));
+    reportDraft=`ЕЖЕНЕДЕЛЬНЫЙ ОТЧЁТ\nПериод: ${period}\nДата формирования: ${new Date().toLocaleDateString("ru-RU")}\n\nОБЩЕЕ СОСТОЯНИЕ\n${ps.map(p=>`• ${p.name}: ${p.status}, выполнение ${p.progress}%, срок ${date(p.due)}.`).join("\n")}\n\nВЫПОЛНЕННЫЕ И ТЕКУЩИЕ РАБОТЫ\n${ts.map(t=>`• ${t.name} — ${t.status}, ${t.progress}%, ответственный: ${t.owner||"не указан"}.`).join("\n")||"Нет зарегистрированных задач."}\n\nПРОБЛЕМЫ И РИСКИ\n${rs.map(r=>`• ${r.title} — ${r.level}, ${r.status}. План: ${r.plan}`).join("\n")||"Активных проблем не зарегистрировано."}\n\nПЛАНЫ НА СЛЕДУЮЩИЙ ПЕРИОД\nТребуется уточнение ответственными по проектам.`;
+    pendingImport={projectId:id,period};
+    openModal("Проверка отчёта",`<div class="notice">Проверьте содержание. Отчёт будет опубликован только после вашего подтверждения.</div><textarea class="field" id="reportText" style="min-height:340px">${esc(reportDraft)}</textarea>`,`<button class="btn" data-action="close-modal">Отмена</button><button class="btn primary" data-action="publish-report">Подтвердить и опубликовать</button>`);
+  }
+  function viewReport(id){const r=db.reports.find(x=>x.id===Number(id));if(!r)return;openModal(r.title,`<div class="report">${esc(r.content)}</div>`,`<button class="btn" data-action="close-modal">Закрыть</button>${isAdmin()?`<button class="btn" data-action="export-report" data-id="${r.id}">Скачать .txt</button>`:""}`)}
+  function exportText(filename,content,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+  function importDoc(){openModal("Импорт Word-документа",`<div class="notice">Демонстрационный интерфейс импорта. В этой HTML-версии содержимое DOCX не анализируется автоматически. Для полноценного импорта потребуется серверный модуль обработки документов.</div><div class="dropzone">Загрузите файл .docx<input id="docFile" type="file" accept=".docx"></div><div id="importPreview"></div>`,`<button class="btn" data-action="close-modal">Закрыть</button><button class="btn primary" data-action="mock-import" disabled id="mockImportBtn">Показать пример изменений</button>`);
+    $("#docFile").addEventListener("change",e=>{$("#mockImportBtn").disabled=!e.target.files.length;$("#importPreview").textContent=e.target.files[0]?.name||""});
+  }
+  function action(e){
+    const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action,id=b.dataset.id;
+    if(a==="close-modal")closeModal();
+    if(a==="go-projects")setPage("projects");if(a==="go-risks")setPage("risks");
+    if(a==="add-project"&&isAdmin())projectForm();if(a==="edit-project"&&isAdmin())projectForm(project(id));
+    if(a==="view-project"){activeProject=Number(id);render()}
+    if(a==="add-task"&&isAdmin())taskForm();if(a==="edit-task"&&isAdmin())taskForm(db.tasks.find(t=>t.id===Number(id)));
+    if(a==="add-risk"&&isAdmin())riskForm();if(a==="edit-risk"&&isAdmin())riskForm(db.risks.find(r=>r.id===Number(id)));
+    if(a==="save-project")saveProject(id);if(a==="save-task")saveTask(id);if(a==="save-risk")saveRisk(id);
+    if(a==="generate-report"&&isAdmin())generateReport();if(a==="build-report")buildReport();
+    if(a==="publish-report"){const content=$("#reportText").value;const r={id:Date.now(),title:"Еженедельный отчёт",projectId:pendingImport.projectId==="all"?"all":Number(pendingImport.projectId),period:pendingImport.period,status:"Опубликован",published:new Date().toLocaleDateString("ru-RU"),content};db.reports.unshift(r);log("Публикация отчёта",r.title);closeModal();render();toast("Отчёт опубликован")}
+    if(a==="view-report")viewReport(id);if(a==="export-report"){const r=db.reports.find(x=>x.id===Number(id));exportText("project-control-report.txt",r.content)}
+    if(a==="import-doc"&&isAdmin())importDoc();
+    if(a==="mock-import"){openModal("Предлагаемые изменения",`<div class="notice">Это пример экрана согласования. Реальное извлечение данных из DOCX требует подключения backend и парсера Word.</div><div class="diff"><strong>Предлагается обновить</strong>Прогресс проекта: 68% → 72%</div><div class="diff"><strong>Предлагается добавить</strong>Новая задача: «Подготовить итоговую документацию»</div><div class="diff"><strong>Требует проверки</strong>Плановая дата завершения проекта изменилась.</div>`,`<button class="btn" data-action="close-modal">Отклонить</button><button class="btn primary" data-action="close-modal">Принять пример</button>`)}
+  }
+  $("#content").addEventListener("click",action);$("#modalFoot").addEventListener("click",action);
+  $("#content").addEventListener("input",e=>{
+    if(e.target.id==="projectSearch"||e.target.id==="projectFilter"){const q=$("#projectSearch")?.value.toLowerCase()||"",s=$("#projectFilter")?.value||"";$("#projectRows").innerHTML=projectRows(db.projects.filter(p=>(p.name+" "+p.owner).toLowerCase().includes(q)&&(!s||p.status===s)))}
+    if(e.target.id==="taskSearch"||e.target.id==="taskFilter"){const q=$("#taskSearch")?.value.toLowerCase()||"",s=$("#taskFilter")?.value||"";$("#taskRows").innerHTML=taskRows(db.tasks.filter(t=>(t.name+" "+pname(t.projectId)).toLowerCase().includes(q)&&(!s||t.status===s)))}
+  });
+  render();
+})();
+</script>
+</body>
+</html>
